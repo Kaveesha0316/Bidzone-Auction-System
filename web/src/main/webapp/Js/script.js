@@ -95,3 +95,99 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 });
+
+
+///////////////////////////////////////////////////////
+
+async function signIn() {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const formData = new URLSearchParams();
+    formData.append("username", username);
+    formData.append("password", password);
+
+    try {
+        const response = await fetch("/ee-app/signin", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: formData.toString()
+        });
+
+        const responseText = await response.text();
+        console.log("Server response:", responseText);
+
+        if (responseText.trim() === "success") {
+            alert("Login successful!");
+            window.location.reload();
+        } else {
+            alert("Invalid username or password");
+        }
+    } catch (error) {
+        console.error("Fetch error:", error);
+        alert("Something went wrong. Try again.");
+    }
+}
+
+async function logout() {
+    try {
+        const response = await fetch("/ee-app/logout", { method: "GET" });
+        if (response.redirected) {
+            window.location.href = response.url;
+        } else {
+            alert("Logout failed.");
+        }
+    } catch (error) {
+        console.error("Logout error:", error);
+        alert("Something went wrong during logout.");
+    }
+}
+
+async function loadHomepageProduct() {
+    const template = document.getElementById("product");
+    const container = document.getElementById("product-main");
+
+    try {
+        const response = await fetch("/ee-app/products"); // Your servlet URL
+        if (!response.ok) throw new Error("Failed to fetch products");
+
+        const data = await response.json();
+        const productList = data.productList || [];
+
+        // Clear previous clones
+        container.querySelectorAll(".product-card:not(#product)").forEach(card => card.remove());
+
+        productList.forEach(item => {
+            const clone = template.cloneNode(true);
+            clone.style.display = "block";
+
+            clone.querySelector("[data-id='product-image']").src = "product_images/" + item.id + "/image1.png";
+            clone.querySelector("[data-id='product-title']").innerText = item.title;
+            clone.querySelector("[data-id='product-price']").innerText = "Current Bid: Rs. " +
+                new Intl.NumberFormat("en-US", { minimumFractionDigits: 2 }).format(item.price);
+
+            const countdown = clone.querySelector("[data-id='product-countdown']");
+            countdown.setAttribute("data-time", item.endingTime);
+            countdown.innerText = "Ending in: --:--:--"; // optional countdown
+
+            clone.querySelector("[data-id='bid-button']").addEventListener("click", () => {
+                placeBid(item.id);
+            });
+
+            container.appendChild(clone);
+        });
+
+    } catch (err) {
+        console.error("Error loading products:", err);
+    }
+}
+
+function placeBid(productId) {
+    alert("Place bid for product ID: " + productId);
+}
+
+
+
+

@@ -1,10 +1,12 @@
-<%--
+<%@ page import="com.example.ee.core.model.User" %><%--
   Created by IntelliJ IDEA.
   User: user
   Date: 5/26/2025
   Time: 5:58 PM
   To change this template use File | Settings | File Templates.
 --%>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,12 +15,27 @@
     <title>Online Auction Site</title>
     <link rel="stylesheet" href="./Css/styles.css" />
 </head>
-<body>
+<body onload="loadHomepageProduct();">
 
 <!-- Navbar -->
 <header class="navbar">
     <div class="logo">BidZone</div>
+    <%
+        HttpSession sessions = request.getSession(false);
+        if (sessions == null || sessions.getAttribute("user") == null) {
+    %>
     <button id="signInBtn" class="btn">Sign In</button>
+            <%
+            System.out.println("not log");
+        }else {
+            User user = (User) sessions.getAttribute("user");
+            System.out.println(user.getUsername());
+            %>
+    <button onclick="logout();" class="btn">Sign Out</button>
+    <%
+        }
+
+    %>
 </header>
 
 <!-- Hero Section -->
@@ -30,23 +47,17 @@
 <!-- Auction Section -->
 <section class="auction-section">
     <h2>Live Auctions</h2>
-    <div class="products">
-        <div class="product-card">
-            <img src="https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-deep-purple.jpg" alt="iPhone 14"/>
-            <h3>iPhone 14 Pro Max</h3>
-            <p>Current Bid: $799</p>
-            <p class="countdown" data-time="2025-05-28T18:00:00">Ending in: --:--:--</p>
-            <button class="bid-btn">Place Bid</button>
-        </div>
-        <div class="product-card">
-            <img src="https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-silver-front.jpg" alt="Samsung S23"/>
-            <h3>Samsung Galaxy S23</h3>
-            <p>Current Bid: $699</p>
-            <p class="countdown" data-time="2025-05-28T20:00:00">Ending in: --:--:--</p>
-            <button class="bid-btn">Place Bid</button>
+    <div class="products" id="product-main">
+        <div class="product-card" id="product" style="display: none">
+            <img data-id="product-image" src="..." alt="iPhone 14" />
+            <h3 data-id="product-title">iPhone 14 Pro Max</h3>
+            <p data-id="product-price">Current Bid: $799</p>
+            <p data-id="product-countdown" class="countdown" data-time="...">Ending in: --:--:--</p>
+            <button data-id="bid-button" class="bid-btn">Place Bid</button>
         </div>
     </div>
 </section>
+
 
 <!-- Sign-In Modal -->
 <div class="modal" id="signInModal">
@@ -54,9 +65,9 @@
         <span class="close" id="closeModal">&times;</span>
         <h2>Sign In</h2>
         <form>
-            <input type="text" placeholder="Username" required />
-            <input type="password" placeholder="Password" required />
-            <button type="submit" class="btn">Sign In</button>
+            <input id="username" type="text" placeholder="Username" required />
+            <input id="password" type="password" placeholder="Password" required />
+            <button onclick="signIn();" type="submit" class="btn">Sign In</button>
         </form>
     </div>
 </div>
