@@ -13,7 +13,7 @@
     <title>Auction Item View</title>
     <link rel="stylesheet" href="./Css/styles.css" />
 </head>
-<body>
+<body onload="LoadSingleProduct();">
 
 <header class="navbar">
     <div class="logo">BidZone</div>
@@ -25,19 +25,19 @@
 
     <div class="auction-detail">
         <div class="image-box">
-            <img src="https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-silver-front.jpg" alt="Auction Item" />
+            <img id="product-image"  src="https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-silver-front.jpg" alt="Auction Item" />
         </div>
 
         <div class="info-box">
-            <h1>iPhone 15 Pro Max</h1>
+            <h1  id="product-name">iPhone 15 Pro Max</h1>
             <p class="description">
                 Experience cutting-edge performance and a stunning camera system with the iPhone 15 Pro Max.
             </p>
 
             <!-- Auction Stats -->
             <div class="auction-stats">
-                <p><strong>Starting Bid:</strong> $699</p>
-                <p><strong>Current Bid:</strong> <span id="currentBid">$799</span></p>
+                <p id="starting-bid"><strong>Starting Bid:</strong> $699</p>
+                <p id="current-bid"><strong>Current Bid:</strong> <span id="currentBid">$799</span></p>
                 <p><strong>Total Bids:</strong> <span id="bidCount">3</span></p>
                 <p><strong>Time Left:</strong> <span id="timeLeft">01:23:45</span></p>
             </div>
@@ -65,7 +65,7 @@
     <section class="bid-history-container">
         <div class="history-wrapper">
             <h2>Bid History</h2>
-            <ul class="bid-history-list" id="bidHistory">
+            <ul class="bid-history-list" id="bid-history">
                 <li><strong>User456</strong> bid <span>$799</span> at <small>2:15 PM</small></li>
                 <li><strong>User123</strong> bid <span>$775</span> at <small>2:05 PM</small></li>
                 <li><strong>User789</strong> bid <span>$760</span> at <small>1:45 PM</small></li>

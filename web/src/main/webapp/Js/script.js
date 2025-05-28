@@ -163,18 +163,20 @@ async function loadHomepageProduct() {
             const clone = template.cloneNode(true);
             clone.style.display = "block";
 
-            clone.querySelector("[data-id='product-image']").src = "product_images/" + item.id + "/image1.png";
-            clone.querySelector("[data-id='product-title']").innerText = item.title;
+            clone.querySelector("[data-id='product-image']").src =  item.imageUrl;
+            clone.querySelector("[data-id='product-title']").innerText = item.name;
             clone.querySelector("[data-id='product-price']").innerText = "Current Bid: Rs. " +
-                new Intl.NumberFormat("en-US", { minimumFractionDigits: 2 }).format(item.price);
+                new Intl.NumberFormat("en-US", { minimumFractionDigits: 2 }).format(item.currentBid);
+
+            clone.querySelector("[data-id='bid-button']").addEventListener("click", (e) => {
+                window.location.href = `/ee-app/auctionItem.jsp?id=${item.id}`;
+            });
 
             const countdown = clone.querySelector("[data-id='product-countdown']");
-            countdown.setAttribute("data-time", item.endingTime);
+            countdown.setAttribute("data-time", item.endTime);
             countdown.innerText = "Ending in: --:--:--"; // optional countdown
 
-            clone.querySelector("[data-id='bid-button']").addEventListener("click", () => {
-                placeBid(item.id);
-            });
+
 
             container.appendChild(clone);
         });
@@ -184,10 +186,44 @@ async function loadHomepageProduct() {
     }
 }
 
-function placeBid(productId) {
-    alert("Place bid for product ID: " + productId);
+function LoadSingleProduct(){
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("id");
+
+    // Load product data via servlet
+    fetch(`/ee-app/GetProduct?id=${productId}`)
+        .then(res => res.json())
+        .then(product => {
+            console.log(product)
+            document.getElementById("product-name").innerText = product.name;
+            document.getElementById("product-image").src = product.imageUrl;
+            document.getElementById("starting-bid").innerText = "Rs. " + product.currentBid;
+            document.getElementById("current-bid").innerText = "Rs. " + product.currentBid;
+        });
+
+    // Connect to WebSocket
+    const socket = new WebSocket(`ws://${window.location.host}/ee-app/bid/${productId}`);
+
+
+    // const socket = new WebSocket("ws://localhost:8080/your-app-name/chat");
+
+    socket.onopen = () => {
+        console.log("Connected to WebSocket");
+    };
+
+    socket.onmessage = (event) => {
+        const msg = document.createElement("li");
+        msg.textContent = event.data;
+        document.getElementById("chat").appendChild(msg);
+    };
+
+    socket.onerror = (error) => {
+        console.error("WebSocket error:", error);
+    };
+
+    socket.onclose = () => {
+        console.log("WebSocket connection closed");
+    };
 }
-
-
 
 

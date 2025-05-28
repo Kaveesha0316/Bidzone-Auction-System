@@ -10,4 +10,5 @@ import java.util.List;
 public interface RemoteDataStorage {
     public List<User> getUsers();
     public List<Product> getProducts();
+    public Product getProductById(int id);
 }
