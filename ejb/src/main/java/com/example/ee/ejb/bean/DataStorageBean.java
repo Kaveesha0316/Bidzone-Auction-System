@@ -25,8 +25,8 @@ public class DataStorageBean implements RemoteDataStorage {
     public void init(){
         userList = new ArrayList<User>();
         productList = new ArrayList<Product>();
-        userList.add(new User("kamal","123"));
-        userList.add(new User("nimal","456"));
+        userList.add(new User(1,"kamal","123"));
+        userList.add(new User(2,"nimal","456"));
 
         productList.add(new Product(1,"apll","https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-silver-front.jpg",400,new Date()));
         productList.add(new Product(2,"apaasdsdll","https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-deep-purple.jpg",4800,new Date()));

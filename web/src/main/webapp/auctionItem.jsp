@@ -1,4 +1,4 @@
-<%--
+<%@ page import="com.example.ee.core.model.User" %><%--
   Created by IntelliJ IDEA.
   User: user
   Date: 5/27/2025
@@ -36,16 +36,33 @@
 
             <!-- Auction Stats -->
             <div class="auction-stats">
-                <p id="starting-bid"><strong>Starting Bid:</strong> $699</p>
-                <p id="current-bid"><strong>Current Bid:</strong> <span id="currentBid">$799</span></p>
+                <p><strong>Starting Bid:</strong><span id="starting-bid"> $699</span></p>
+                <p><strong>Current Bid:</strong> <span id="current-bid">$799</span></p>
                 <p><strong>Total Bids:</strong> <span id="bidCount">3</span></p>
                 <p><strong>Time Left:</strong> <span id="timeLeft">01:23:45</span></p>
             </div>
 
             <!-- Bid Input -->
             <div class="bid-section">
-                <input type="number" placeholder="Enter your bid" class="bid-input" />
-                <button class="bid-btn">Place Bid</button>
+                <input type="number" id="bid" placeholder="Enter your bid" class="bid-input" />
+
+                <%
+                    HttpSession sessions = request.getSession(false);
+                    if (sessions == null || sessions.getAttribute("user") == null) {
+                %>
+                <button  onclick="logFirst();" class="bid-btn">cant Place Bid</button>
+
+                <%
+                    System.out.println("not log");
+                }else {
+//                    User user = (User) sessions.getAttribute("user");
+//                    System.out.println(user.getUsername());
+                %>
+                <button onclick="PlaceBid();" class="bid-btn">Place Bid</button>
+                <%
+                    }
+
+                %>
             </div>
 
             <!-- Auto Bid Section -->

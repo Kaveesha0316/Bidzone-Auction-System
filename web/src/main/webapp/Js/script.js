@@ -186,6 +186,7 @@ async function loadHomepageProduct() {
     }
 }
 
+ var PId  = 0;
 function LoadSingleProduct(){
     const params = new URLSearchParams(window.location.search);
     const productId = params.get("id");
@@ -199,22 +200,30 @@ function LoadSingleProduct(){
             document.getElementById("product-image").src = product.imageUrl;
             document.getElementById("starting-bid").innerText = "Rs. " + product.currentBid;
             document.getElementById("current-bid").innerText = "Rs. " + product.currentBid;
+            PId = product.id;
         });
 
     // Connect to WebSocket
-    const socket = new WebSocket(`ws://${window.location.host}/ee-app/bid/${productId}`);
+    const socket = new WebSocket(`ws://${window.location.host}/ee-app/bid-updates`);
 
-
-    // const socket = new WebSocket("ws://localhost:8080/your-app-name/chat");
 
     socket.onopen = () => {
         console.log("Connected to WebSocket");
     };
 
     socket.onmessage = (event) => {
-        const msg = document.createElement("li");
-        msg.textContent = event.data;
-        document.getElementById("chat").appendChild(msg);
+        console.log("Received message:", event.data);
+        const data = JSON.parse(event.data);
+
+        const itemId = data.itemId;
+        const bidder = data.bidder;
+        const amount = data.amount;
+
+        if (PId == itemId){
+            console.log("badu hri")
+            document.getElementById("current-bid").innerText = "Rs. " + amount;
+        }
+
     };
 
     socket.onerror = (error) => {
@@ -226,4 +235,35 @@ function LoadSingleProduct(){
     };
 }
 
+async function PlaceBid(){
+    const bid = document.getElementById("bid").value;
+    // console.log(bid);
+    // console.log(PId);
 
+    const formData = new URLSearchParams();
+    formData.append("bid", bid);
+    formData.append("PId", PId);
+
+    try {
+        const response = await fetch("/ee-app/placebid", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: formData.toString()
+        });
+
+        const responseText = await response.text();
+        console.log("Server response:", responseText);
+
+        if (responseText.trim() === "success") {
+            alert("successful!");
+
+        } else {
+            alert("not success");
+        }
+    } catch (error) {
+        console.error("Fetch error:", error);
+        alert("Something went wrong. Try again.");
+    }
+}
