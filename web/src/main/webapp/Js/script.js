@@ -166,7 +166,7 @@ async function loadHomepageProduct() {
             clone.querySelector("[data-id='product-image']").src =  item.imageUrl;
             clone.querySelector("[data-id='product-title']").innerText = item.name;
             clone.querySelector("[data-id='product-price']").innerText = "Current Bid: Rs. " +
-                new Intl.NumberFormat("en-US", { minimumFractionDigits: 2 }).format(item.currentBid);
+                new Intl.NumberFormat("en-US", { minimumFractionDigits: 2 }).format(item.maxBid);
 
             clone.querySelector("[data-id='bid-button']").addEventListener("click", (e) => {
                 window.location.href = `/ee-app/auctionItem.jsp?id=${item.id}`;
@@ -187,6 +187,7 @@ async function loadHomepageProduct() {
 }
 
  var PId  = 0;
+let countdownInterval;
 function LoadSingleProduct(){
     const params = new URLSearchParams(window.location.search);
     const productId = params.get("id");
@@ -198,8 +199,12 @@ function LoadSingleProduct(){
             console.log(product)
             document.getElementById("product-name").innerText = product.name;
             document.getElementById("product-image").src = product.imageUrl;
-            document.getElementById("starting-bid").innerText = "Rs. " + product.currentBid;
-            document.getElementById("current-bid").innerText = "Rs. " + product.currentBid;
+            document.getElementById("product-description").innerText = product.description;
+            document.getElementById("starting-bid").innerText = "Rs. " + product.startBid;
+            document.getElementById("current-bid").innerText = "Rs. " + product.maxBid;
+
+            const endTime = parseEndTime(product.endTime);
+            startCountdown(endTime); // start the countdown
             PId = product.id;
         });
 
@@ -234,6 +239,37 @@ function LoadSingleProduct(){
         console.log("WebSocket connection closed");
     };
 }
+
+function parseEndTime(rawTime) {
+    return new Date(rawTime); // works cleanly with "yyyy-MM-dd HH:mm:ss"
+}
+
+function startCountdown(endTime) {
+    const timeLeftElem = document.getElementById("timeLeft");
+    const button = document.getElementById("bid-button"); // replace with your button's actual ID
+ console.log(endTime);
+    function updateCountdown() {
+        const now = new Date();
+        const diff = endTime - now;
+
+        if (diff <= 0) {
+            clearInterval(countdownInterval);
+            timeLeftElem.innerText = "Auction ended";
+            if (button) button.disabled = true;
+            return;
+        }
+
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+        timeLeftElem.innerText = `${hours} hours, ${minutes} minutes, ${seconds} seconds`;
+    }
+
+    updateCountdown(); // call immediately
+    countdownInterval = setInterval(updateCountdown, 1000);
+}
+
 
 async function PlaceBid(){
     const bid = document.getElementById("bid").value;

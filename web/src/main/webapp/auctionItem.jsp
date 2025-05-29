@@ -17,7 +17,7 @@
 
 <header class="navbar">
     <div class="logo">BidZone</div>
-    <button id="signInBtn" class="btn">Sign In</button>
+
 </header>
 
 <!-- Auction Content -->
@@ -30,7 +30,7 @@
 
         <div class="info-box">
             <h1  id="product-name">iPhone 15 Pro Max</h1>
-            <p class="description">
+            <p id="product-description" class="description">
                 Experience cutting-edge performance and a stunning camera system with the iPhone 15 Pro Max.
             </p>
 
@@ -50,7 +50,7 @@
                     HttpSession sessions = request.getSession(false);
                     if (sessions == null || sessions.getAttribute("user") == null) {
                 %>
-                <button  onclick="logFirst();" class="bid-btn">cant Place Bid</button>
+                <button  id="bid-button" onclick="logFirst();" class="bid-btn">cant Place Bid</button>
 
                 <%
                     System.out.println("not log");
@@ -58,7 +58,7 @@
 //                    User user = (User) sessions.getAttribute("user");
 //                    System.out.println(user.getUsername());
                 %>
-                <button onclick="PlaceBid();" class="bid-btn">Place Bid</button>
+                <button  id="bid-button" onclick="PlaceBid();" class="bid-btn">Place Bid</button>
                 <%
                     }
 
