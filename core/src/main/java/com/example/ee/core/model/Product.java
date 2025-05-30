@@ -16,9 +16,9 @@ public class Product implements Serializable {
     private String endTime;
     private double maxBid;
 
-    private final List<BidPlacedEvent> bidPlacedEvents = new ArrayList<>();
+    private final ArrayList<BidPlacedEvent> bidPlacedEvents;
 
-    public Product(int id, String name, String imageUrl, String description, double currentBid, String endTime) {
+    public Product(int id, String name, String imageUrl, String description, double currentBid, String endTime, ArrayList<BidPlacedEvent> bidPlacedEvents) {
         this.id = id;
         this.name = name;
         this.imageUrl = imageUrl;
@@ -26,22 +26,29 @@ public class Product implements Serializable {
         this.startBid = currentBid;
         this.endTime = endTime;
         this.maxBid = startBid;
+        this.bidPlacedEvents = bidPlacedEvents;
     }
 
-    public synchronized List<BidPlacedEvent> getBidPlacedEvents() {
+    public List<BidPlacedEvent> getBidPlacedEvents() {
         return bidPlacedEvents;
     }
-
-    public synchronized void addBid(BidPlacedEvent event) {
-        bidPlacedEvents.add(event);
-        if (event.getAmount() > maxBid) {
-            maxBid = event.getAmount(); // update maxBid correctly
-        }
+//
+//    public void addBid(BidPlacedEvent event) {
+//        bidPlacedEvents.add(event);
+//        if (event.getAmount() > maxBid) {
+//            maxBid = event.getAmount(); // update maxBid correctly
+//        }
+//        System.out.println("aaaa "+bidPlacedEvents.size());
+//    }
+//
+//
+    public double getMaxBid() {
+        return maxBid;
     }
 
 
-    public synchronized double getMaxBid() {
-        return maxBid;
+    public void setMaxBid(double maxBid) {
+        this.maxBid = maxBid;
     }
 
     public String getDescription() {

@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const bidInput = document.querySelector(".bid-input");
             const bidAmount = parseFloat(bidInput.value);
             if (!bidAmount || isNaN(bidAmount)) {
-                alert("Please enter a valid bid.");
+                // alert("Please enter a valid bid.");
                 return;
             }
 
@@ -187,6 +187,7 @@ async function loadHomepageProduct() {
 }
 
  var PId  = 0;
+var itemId;
 let countdownInterval;
 function LoadSingleProduct(){
     const params = new URLSearchParams(window.location.search);
@@ -196,17 +197,44 @@ function LoadSingleProduct(){
     fetch(`/ee-app/GetProduct?id=${productId}`)
         .then(res => res.json())
         .then(product => {
-            console.log(product)
+            console.log(product);
+
+            // Populate product details
             document.getElementById("product-name").innerText = product.name;
             document.getElementById("product-image").src = product.imageUrl;
             document.getElementById("product-description").innerText = product.description;
             document.getElementById("starting-bid").innerText = "Rs. " + product.startBid;
             document.getElementById("current-bid").innerText = "Rs. " + product.maxBid;
 
+            // Countdown timer
             const endTime = parseEndTime(product.endTime);
-            startCountdown(endTime); // start the countdown
+            startCountdown(endTime);
             PId = product.id;
+
+            // Populate bid history
+            const bidList = document.getElementById("bidList");
+            const bidCount = document.getElementById("bidSize");
+            bidList.innerHTML = ''; // Clear existing items
+
+            const bids = product.bidPlacedEvents;
+            bidCount.innerText = bids.length;
+
+            bids.slice().reverse().forEach((bid) => {
+                const listItem = document.createElement("li");
+                const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                if (bid.bidder == 1){
+                    listItem.innerHTML = `<strong>Kamal</strong> bid <span>Rs.${bid.amount}</span> at <small>${timeNow}</small>`;
+                }else if (bid.bidder == 2){
+                    listItem.innerHTML = `<strong>Nimal</strong> bid <span>Rs.${bid.amount}</span> at <small>${timeNow}</small>`;
+                }else {
+                    listItem.innerHTML = `<strong>Sumal</strong> bid <span>Rs.${bid.amount}</span> at <small>${timeNow}</small>`;
+
+
+                }
+                bidList.appendChild(listItem);
+            });
         });
+
 
     // Connect to WebSocket
     const socket = new WebSocket(`ws://${window.location.host}/ee-app/bid-updates`);
@@ -216,20 +244,80 @@ function LoadSingleProduct(){
         console.log("Connected to WebSocket");
     };
 
+    // socket.onmessage = (event) => {
+    //     console.log("Received message:", event.data);
+    //     const data = JSON.parse(event.data);
+    //
+    //     const itemId = data.itemId;
+    //     const bidder = data.bidder;
+    //     const amount = data.amount;
+    //
+    //     if (PId == itemId){
+    //         console.log("badu hri")
+    //         document.getElementById("current-bid").innerText = "Rs. " + amount;
+    //     }
+    //
+    // };
+
     socket.onmessage = (event) => {
         console.log("Received message:", event.data);
-        const data = JSON.parse(event.data);
 
-        const itemId = data.itemId;
-        const bidder = data.bidder;
-        const amount = data.amount;
+        const json = JSON.parse(event.data);
 
-        if (PId == itemId){
-            console.log("badu hri")
-            document.getElementById("current-bid").innerText = "Rs. " + amount;
+
+
+        if (json.type === "single") {
+            // Handle single bid event
+            const bid = json.data;
+            itemId = bid.itemId;
+            if (PId == itemId){
+                console.log("Single bid received:");
+                console.log("Item ID:", bid.itemId);
+                console.log("Bidder:", bid.bidder);
+                console.log("Amount:", bid.amount);
+                document.getElementById("current-bid").innerText = "Rs. " + bid.amount;
+            }
+
+
+        } else if (json.type === "list") {
+
+            if (PId == itemId) {
+                // Handle list of bids
+                const bids = json.data;
+                console.log("Bid list received, size:", bids.length);
+
+                bids.forEach((bid, index) => {
+                    console.log(`Bid #${index + 1}: Item ID = ${bid.itemId}, Bidder = ${bid.bidder}, Amount = ${bid.amount}`);
+                });
+
+                // Example: show size
+                const size = bids.length;
+                document.getElementById("bidSize").textContent = `${size}`;
+
+                // Example: render list
+                const listElement = document.getElementById("bidList");
+                listElement.innerHTML = ""; // Clear existing
+                bids.slice().reverse().forEach(bid => {
+                    // const li = document.createElement("li");
+                    // li.textContent = `Item ${bid.itemId}: Bidder ${bid.bidder} placed $${bid.amount}`;
+                    // listElement.appendChild(li);
+
+                    const listItem = document.createElement("li");
+                    const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    if (bid.bidder == 1){
+                        listItem.innerHTML = `<strong>Kamal</strong> bid <span>Rs.${bid.amount}</span> at <small>${timeNow}</small>`;
+                     }else if (bid.bidder == 2) {
+                        listItem.innerHTML = `<strong>Nimal</strong> bid <span>Rs.${bid.amount}</span> at <small>${timeNow}</small>`;
+                    }else {
+                        listItem.innerHTML = `<strong>Sumal</strong> bid <span>Rs.${bid.amount}</span> at <small>${timeNow}</small>`;
+
+                    }
+                    bidList.appendChild(listItem);
+                });
+            }
         }
-
     };
+
 
     socket.onerror = (error) => {
         console.error("WebSocket error:", error);
@@ -273,33 +361,137 @@ function startCountdown(endTime) {
 
 async function PlaceBid(){
     const bid = document.getElementById("bid").value;
-    // console.log(bid);
-    // console.log(PId);
+    const startBid = document.getElementById("starting-bid").innerText;
+    const currentBid = document.getElementById("current-bid").innerText;
+    const myArray = startBid.split(". ");
+    const myArray2 = currentBid.split(". ");
+    console.log(startBid);
 
-    const formData = new URLSearchParams();
-    formData.append("bid", bid);
-    formData.append("PId", PId);
+    if (bid > myArray[1]){
 
-    try {
-        const response = await fetch("/ee-app/placebid", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: formData.toString()
-        });
-
-        const responseText = await response.text();
-        console.log("Server response:", responseText);
-
-        if (responseText.trim() === "success") {
-            alert("successful!");
-
-        } else {
-            alert("not success");
+        if (bid < myArray2[1]){
+            alert("Your Bid is lower than or same current Bid")
+            document.getElementById("bid").value = "";
         }
-    } catch (error) {
-        console.error("Fetch error:", error);
-        alert("Something went wrong. Try again.");
+
+        // console.log(bid);
+        // console.log(PId);
+
+        const formData = new URLSearchParams();
+        formData.append("bid", bid);
+        formData.append("PId", PId);
+
+        try {
+            const response = await fetch("/ee-app/placebid", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: formData.toString()
+            });
+
+            const responseText = await response.text();
+            console.log("Server response:", responseText);
+
+            if (responseText.trim() === "success") {
+                // alert("successful!");
+                document.getElementById("bid").value = "";
+            } else {
+                alert("not success");
+            }
+        } catch (error) {
+            console.error("Fetch error:", error);
+            alert("Something went wrong. Try again.");
+        }
+    }else {
+        alert("Your Bid is lower than or same starting Bid")
+        document.getElementById("bid").value = "";
     }
+
+}
+
+function logFirst(){
+    alert("Please SignIn First");
+    window.location = "index.jsp"
+}
+
+document.getElementById('autoBidSwitch').addEventListener('change', function () {
+    const isChecked = this.checked;
+    const maxBid = parseFloat(document.getElementById('maxBid').value);
+    const increment = parseFloat(document.getElementById('increment').value);
+    const status = document.getElementById('autoBidStatus');
+    const startBid = document.getElementById("starting-bid").innerText;
+    const currentBid = document.getElementById("current-bid").innerText;
+    const myArray = startBid.split(". ");
+    const myArray2 = currentBid.split(". ");
+
+    if (isChecked) {
+        if (isNaN(maxBid) || maxBid <= 0 ) {
+            alert("Please enter valid max bid and increment amounts.");
+            this.checked = false;
+            return;
+        }
+        if (maxBid > myArray[1]){
+
+            if (maxBid < myArray2[1]){
+                alert("Your Bid is lower than or same current Bid")
+                document.getElementById("maxBid").value = "";
+                this.checked = false;
+                return;
+            }else {
+                status.textContent = "Auto-Bid: On";
+                console.log("Auto-bid started with Max Bid:", maxBid, "and Increment:", increment);
+                // Start auto-bid logic here
+                PlaceAutoBid();
+            }
+        }else {
+            alert("Your Bid is lower than or same starting Bid")
+            this.checked = false;
+            return;
+        }
+
+
+    } else {
+        status.textContent = "Auto-Bid: Off";
+        console.log("Auto-bid stopped");
+        // Stop auto-bid logic here
+    }
+});
+
+
+async function PlaceAutoBid(){
+    const maxBidLimit = document.getElementById('maxBid').value;
+
+
+        console.log(maxBidLimit);
+        // console.log(PId);
+
+        const formData = new URLSearchParams();
+        formData.append("bid", maxBidLimit);
+        formData.append("PId", PId);
+
+        try {
+            const response = await fetch("/ee-app/placeautobid", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: formData.toString()
+            });
+
+            const responseText = await response.text();
+            console.log("Server response:", responseText);
+
+            if (responseText.trim() === "success") {
+                // alert("successful!");
+                document.getElementById("bid").value = "";
+            } else {
+                alert("not success");
+            }
+        } catch (error) {
+            console.error("Fetch error:", error);
+            alert("Something went wrong. Try again.");
+        }
+
+
 }

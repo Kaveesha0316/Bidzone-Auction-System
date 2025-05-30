@@ -38,7 +38,7 @@
             <div class="auction-stats">
                 <p><strong>Starting Bid:</strong><span id="starting-bid"> $699</span></p>
                 <p><strong>Current Bid:</strong> <span id="current-bid">$799</span></p>
-                <p><strong>Total Bids:</strong> <span id="bidCount">3</span></p>
+                <p><strong>Total Bids:</strong> <span id="bidSize">3</span></p>
                 <p><strong>Time Left:</strong> <span id="timeLeft">01:23:45</span></p>
             </div>
 
@@ -50,7 +50,7 @@
                     HttpSession sessions = request.getSession(false);
                     if (sessions == null || sessions.getAttribute("user") == null) {
                 %>
-                <button  id="bid-button" onclick="logFirst();" class="bid-btn">cant Place Bid</button>
+                <button  id="bid-button" onclick="logFirst();" class="bid-btn">Place Bid</button>
 
                 <%
                     System.out.println("not log");
@@ -72,7 +72,11 @@
                 <div class="auto-bid-fields" id="autoBidFields" style="display: none;">
                     <input type="number" placeholder="Max Bid Amount" id="maxBid" />
                     <input type="number" placeholder="Increment Amount" id="increment" />
-                    <button class="start-auto-btn">Start Auto-Bid</button>
+                    <label class="switch">
+                        <input type="checkbox" id="autoBidSwitch">
+                        <span class="slider round"></span>
+                    </label>
+                    <span id="autoBidStatus">Auto-Bid: Off</span>
                 </div>
             </div>
         </div>
@@ -82,10 +86,10 @@
     <section class="bid-history-container">
         <div class="history-wrapper">
             <h2>Bid History</h2>
-            <ul class="bid-history-list" id="bid-history">
-                <li><strong>User456</strong> bid <span>$799</span> at <small>2:15 PM</small></li>
-                <li><strong>User123</strong> bid <span>$775</span> at <small>2:05 PM</small></li>
-                <li><strong>User789</strong> bid <span>$760</span> at <small>1:45 PM</small></li>
+            <ul class="bid-history-list" id="bidList">
+<%--                <li><strong>User456</strong> bid <span>$799</span> at <small>2:15 PM</small></li>--%>
+<%--                <li><strong>User123</strong> bid <span>$775</span> at <small>2:05 PM</small></li>--%>
+<%--                <li><strong>User789</strong> bid <span>$760</span> at <small>1:45 PM</small></li>--%>
             </ul>
         </div>
     </section>

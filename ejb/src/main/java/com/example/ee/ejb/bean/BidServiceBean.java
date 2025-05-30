@@ -2,6 +2,7 @@ package com.example.ee.ejb.bean;
 
 import com.example.ee.core.model.BidPlacedEvent;
 import com.example.ee.core.model.Product;
+import com.example.ee.core.model.User;
 import com.example.ee.core.remote.RemoteBidService;
 import com.example.ee.core.remote.RemoteDataStorage;
 import jakarta.annotation.Resource;
@@ -29,44 +30,52 @@ public class BidServiceBean implements RemoteBidService {
     @Override
     public void placeBid(Integer itemId, Integer bidder, Double amount) {
         Product product = remoteDataStorage.getProductById(itemId);
+        User user = remoteDataStorage.getUserById(bidder);
+        ArrayList<BidPlacedEvent> bidPlacedEventArrayList = (ArrayList<BidPlacedEvent>) product.getBidPlacedEvents();
+
         if (product == null) {
             System.out.println("Product not found");
             return;
         }
-        if (product != null) {
-            System.out.println("Bid history for product: " + product.getName());
-            System.out.println("size: " + product.getBidPlacedEvents().size());
 
-            for (BidPlacedEvent event : product.getBidPlacedEvents()) {
-                System.out.println("Bidder: " + event.getBidder() +
-                        ", Amount: " + event.getAmount());
+        if (bidPlacedEventArrayList != null) {
+            Double highest = 0.0;
+            for (BidPlacedEvent bid : bidPlacedEventArrayList) {
+                if (bid.getAmount() > highest) {
+                    highest = bid.getAmount();
+                }
             }
-        } else {
-            System.out.println("Product not found.");
+
+            if (amount > highest) {
+                product.setMaxBid(amount);
+                System.out.println("high amount " + amount);
+            } else {
+                System.out.println("low amount " + highest);
+            }
+        }else {
+            if (amount > product.getMaxBid()) {
+                product.setMaxBid(amount);
+            }
         }
 
-        double currentMax = product.getMaxBid();
-        if (amount <= currentMax) {
-            System.out.println("Bid rejected: " + amount + " <= " + currentMax);
-            return;
+        if (product.getMaxBid() == amount) {
+            BidPlacedEvent event = new BidPlacedEvent(itemId, bidder, amount);
+            bidPlacedEventArrayList.add(event);
+
+            remoteDataStorage.replaceProducts(product);
+
+            System.out.println("📈 Total bids now: " + product.getBidPlacedEvents().size());
+
+            try (JMSContext context = connectionFactory.createContext()) {
+                context.createProducer().send(bidTopic, event);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            System.out.println("✅ Bid accepted: " + amount + " by " + bidder);
         }
 
-        System.out.println("💡 Existing max bid: " + product.getMaxBid());
-        System.out.println("📥 New bid: " + amount);
 
-        BidPlacedEvent event = new BidPlacedEvent(itemId, bidder, amount);
-        product.addBid(event); // this updates bid list AND max bid
-
-        System.out.println("✅ Bid accepted! New max bid: " + product.getMaxBid());
-        System.out.println("📈 Total bids now: " + product.getBidPlacedEvents().size());
-
-        try (JMSContext context = connectionFactory.createContext()) {
-            context.createProducer().send(bidTopic, event);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        System.out.println("✅ Bid accepted: " + amount + " by " + bidder);
     }
 
 
