@@ -16,4 +16,5 @@ public interface RemoteDataStorage {
     public void registerAutoBidConfiger(AutoBidConfiger config);
     public List<AutoBidConfiger> getAutoBiddersConfigerForProduct(int productId);
     public User getUserById(int id);
+    public void removeAutoBid(Integer pid, Integer uid);
 }

@@ -71,11 +71,18 @@
 
                 <div class="auto-bid-fields" id="autoBidFields" style="display: none;">
                     <input type="number" placeholder="Max Bid Amount" id="maxBid" />
-                    <input type="number" placeholder="Increment Amount" id="increment" />
+                    <%
+                        HttpSession sessions2 = request.getSession(false);
+                        if (sessions2 == null || sessions2.getAttribute("user") != null) {
+                            %>
                     <label class="switch">
                         <input type="checkbox" id="autoBidSwitch">
                         <span class="slider round"></span>
                     </label>
+                    <%
+                        }
+                    %>
+
                     <span id="autoBidStatus">Auto-Bid: Off</span>
                 </div>
             </div>

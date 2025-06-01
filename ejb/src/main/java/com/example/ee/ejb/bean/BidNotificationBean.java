@@ -46,20 +46,19 @@ public class BidNotificationBean implements MessageListener {
                 String listJson = convertEventListToJson(eventList);
                 BidBroadcaster.broadcast(listJson); // send list
 
-                // Evaluate auto-bid for this product
+
                 List<AutoBidConfiger> autoBidders = remoteDataStorage.getAutoBiddersConfigerForProduct(event.getItemId());
 
                 for (AutoBidConfiger config : Validate.sortBidConfigs(autoBidders)) {
-                    if (userId == config.getUserId()) continue; // skip self
+                    if (userId == config.getUserId()) continue; 
                     System.out.println("bidder "+event.getBidder()+ " user "+config.getUserId());
-                    double nextBid = event.getAmount() + 10;
+                    double nextBid = event.getAmount() + 20;
 
                     if (nextBid <= config.getMaxBid()) {
                         remoteBidService.placeBid(event.getItemId(), config.getUserId(), nextBid);
-                        break; // only allow one auto-bid at a time (chain reaction via JMS)
+                        break;
                     }
                 }
-
             }
         } catch (JMSException e) {
             e.printStackTrace();

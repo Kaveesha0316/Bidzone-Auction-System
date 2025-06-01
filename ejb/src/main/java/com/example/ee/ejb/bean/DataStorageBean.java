@@ -86,4 +86,15 @@ public class DataStorageBean implements RemoteDataStorage {
         return null;
     }
 
+    @Override
+    public void removeAutoBid(Integer pid, Integer uid) {
+        List<AutoBidConfiger> configs = autoBidConfigerMap.get(pid);
+
+        if (configs != null) {
+            synchronized (configs) {
+                configs.removeIf(config -> config.getUserId().equals(uid));
+            }
+        }
+    }
+
 }

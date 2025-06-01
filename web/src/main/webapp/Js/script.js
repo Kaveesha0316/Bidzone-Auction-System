@@ -418,7 +418,6 @@ function logFirst(){
 document.getElementById('autoBidSwitch').addEventListener('change', function () {
     const isChecked = this.checked;
     const maxBid = parseFloat(document.getElementById('maxBid').value);
-    const increment = parseFloat(document.getElementById('increment').value);
     const status = document.getElementById('autoBidStatus');
     const startBid = document.getElementById("starting-bid").innerText;
     const currentBid = document.getElementById("current-bid").innerText;
@@ -440,7 +439,7 @@ document.getElementById('autoBidSwitch').addEventListener('change', function () 
                 return;
             }else {
                 status.textContent = "Auto-Bid: On";
-                console.log("Auto-bid started with Max Bid:", maxBid, "and Increment:", increment);
+                console.log("Auto-bid started with Max Bid:", maxBid);
                 // Start auto-bid logic here
                 PlaceAutoBid();
             }
@@ -454,6 +453,7 @@ document.getElementById('autoBidSwitch').addEventListener('change', function () 
     } else {
         status.textContent = "Auto-Bid: Off";
         console.log("Auto-bid stopped");
+        DisableAutoBid();
         // Stop auto-bid logic here
     }
 });
@@ -483,7 +483,7 @@ async function PlaceAutoBid(){
             console.log("Server response:", responseText);
 
             if (responseText.trim() === "success") {
-                // alert("successful!");
+                alert("successful!");
                 document.getElementById("bid").value = "";
             } else {
                 alert("not success");
@@ -492,6 +492,38 @@ async function PlaceAutoBid(){
             console.error("Fetch error:", error);
             alert("Something went wrong. Try again.");
         }
+
+
+}
+
+async function DisableAutoBid(){
+
+
+    const formData = new URLSearchParams();
+    formData.append("PId", PId);
+
+    try {
+        const response = await fetch("/ee-app/disbleautobid", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: formData.toString()
+        });
+
+        const responseText = await response.text();
+        console.log("Server response:", responseText);
+
+        if (responseText.trim() === "success") {
+            alert("successful!");
+            document.getElementById("maxBid").value = "";
+        } else {
+            // alert("not success");
+        }
+    } catch (error) {
+        console.error("Fetch error:", error);
+        alert("Something went wrong. Try again.");
+    }
 
 
 }

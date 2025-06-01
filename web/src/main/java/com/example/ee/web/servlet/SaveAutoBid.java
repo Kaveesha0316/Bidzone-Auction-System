@@ -32,5 +32,6 @@ public class SaveAutoBid extends HttpServlet {
         autoBidConfiger.setRegisteredAt(new Date());
 
         remoteDataStorage.registerAutoBidConfiger(autoBidConfiger);
+        resp.getWriter().write("success");
     }
 }
