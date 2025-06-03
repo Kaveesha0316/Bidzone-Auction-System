@@ -74,12 +74,13 @@ public class BidNotificationBean implements MessageListener {
     private String convertEventListToJson(List<BidPlacedEvent> eventList) {
         String eventsJsonArray = eventList.stream()
                 .map(event -> String.format(
-                        "{\"itemId\":%d, \"bidder\":%d, \"amount\":%.2f}",
-                        event.getItemId(), event.getBidder(), event.getAmount()))
+                        "{\"itemId\":%d, \"bidder\":%d, \"amount\":%.2f, \"placedData\":\"%s\"}",
+                        event.getItemId(), event.getBidder(), event.getAmount(), event.getPlacedData()))
                 .collect(Collectors.joining(", "));
 
         return String.format("{\"type\":\"list\", \"data\":[%s]}", eventsJsonArray);
     }
+
 
 
 }

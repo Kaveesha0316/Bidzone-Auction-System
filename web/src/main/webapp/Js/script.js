@@ -221,13 +221,14 @@ function LoadSingleProduct(){
 
             bids.slice().reverse().forEach((bid) => {
                 const listItem = document.createElement("li");
+
                 const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                 if (bid.bidder == 1){
-                    listItem.innerHTML = `<strong>Kamal</strong> bid <span>Rs.${bid.amount}</span> at <small>${timeNow}</small>`;
+                    listItem.innerHTML = `<strong>Kamal</strong> bid <span>Rs.${bid.amount}</span> at <small>${bid.placedData}</small>`;
                 }else if (bid.bidder == 2){
-                    listItem.innerHTML = `<strong>Nimal</strong> bid <span>Rs.${bid.amount}</span> at <small>${timeNow}</small>`;
+                    listItem.innerHTML = `<strong>Nimal</strong> bid <span>Rs.${bid.amount}</span> at <small>${bid.placedData}</small>`;
                 }else {
-                    listItem.innerHTML = `<strong>Sumal</strong> bid <span>Rs.${bid.amount}</span> at <small>${timeNow}</small>`;
+                    listItem.innerHTML = `<strong>Sumal</strong> bid <span>Rs.${bid.amount}</span> at <small>${bid.placedData}</small>`;
 
 
                 }
@@ -304,12 +305,13 @@ function LoadSingleProduct(){
 
                     const listItem = document.createElement("li");
                     const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
                     if (bid.bidder == 1){
-                        listItem.innerHTML = `<strong>Kamal</strong> bid <span>Rs.${bid.amount}</span> at <small>${timeNow}</small>`;
+                        listItem.innerHTML = `<strong>Kamal</strong> bid <span>Rs.${bid.amount}</span> at <small>${bid.placedData}</small>`;
                      }else if (bid.bidder == 2) {
-                        listItem.innerHTML = `<strong>Nimal</strong> bid <span>Rs.${bid.amount}</span> at <small>${timeNow}</small>`;
+                        listItem.innerHTML = `<strong>Nimal</strong> bid <span>Rs.${bid.amount}</span> at <small>${bid.placedData}</small>`;
                     }else {
-                        listItem.innerHTML = `<strong>Sumal</strong> bid <span>Rs.${bid.amount}</span> at <small>${timeNow}</small>`;
+                        listItem.innerHTML = `<strong>Sumal</strong> bid <span>Rs.${bid.amount}</span> at <small>${bid.placedData}</small>`;
 
                     }
                     bidList.appendChild(listItem);
@@ -332,9 +334,25 @@ function parseEndTime(rawTime) {
     return new Date(rawTime); // works cleanly with "yyyy-MM-dd HH:mm:ss"
 }
 
+function formateDate(date){
+    // Format components
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // months are 0-indexed
+    const day = String(date.getDate()).padStart(2, '0');
+
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+
+// Create formatted string
+    const formattedDate = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+
+    return formattedDate;
+}
 function startCountdown(endTime) {
     const timeLeftElem = document.getElementById("timeLeft");
     const button = document.getElementById("bid-button"); // replace with your button's actual ID
+    const button2 = document.getElementById("autoBidSwitch"); // replace with your button's actual ID
  console.log(endTime);
     function updateCountdown() {
         const now = new Date();
@@ -344,6 +362,7 @@ function startCountdown(endTime) {
             clearInterval(countdownInterval);
             timeLeftElem.innerText = "Auction ended";
             if (button) button.disabled = true;
+            if (button2) button2.disabled = true;
             return;
         }
 
@@ -369,39 +388,40 @@ async function PlaceBid(){
 
     if (bid > myArray[1]){
 
-        if (bid < myArray2[1]){
+        if (bid <= myArray2[1]){
             alert("Your Bid is lower than or same current Bid")
             document.getElementById("bid").value = "";
-        }
+        }else {
 
-        // console.log(bid);
-        // console.log(PId);
+            // console.log(bid);
+            // console.log(PId);
 
-        const formData = new URLSearchParams();
-        formData.append("bid", bid);
-        formData.append("PId", PId);
+            const formData = new URLSearchParams();
+            formData.append("bid", bid);
+            formData.append("PId", PId);
 
-        try {
-            const response = await fetch("/ee-app/placebid", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                },
-                body: formData.toString()
-            });
+            try {
+                const response = await fetch("/ee-app/placebid", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: formData.toString()
+                });
 
-            const responseText = await response.text();
-            console.log("Server response:", responseText);
+                const responseText = await response.text();
+                console.log("Server response:", responseText);
 
-            if (responseText.trim() === "success") {
-                // alert("successful!");
-                document.getElementById("bid").value = "";
-            } else {
-                alert("not success");
+                if (responseText.trim() === "success") {
+                    // alert("successful!");
+                    document.getElementById("bid").value = "";
+                } else {
+                    alert("not success");
+                }
+            } catch (error) {
+                console.error("Fetch error:", error);
+                alert("Something went wrong. Try again.");
             }
-        } catch (error) {
-            console.error("Fetch error:", error);
-            alert("Something went wrong. Try again.");
         }
     }else {
         alert("Your Bid is lower than or same starting Bid")
@@ -432,7 +452,7 @@ document.getElementById('autoBidSwitch').addEventListener('change', function () 
         }
         if (maxBid > myArray[1]){
 
-            if (maxBid < myArray2[1]){
+            if (maxBid <= myArray2[1]){
                 alert("Your Bid is lower than or same current Bid")
                 document.getElementById("maxBid").value = "";
                 this.checked = false;
@@ -461,14 +481,15 @@ document.getElementById('autoBidSwitch').addEventListener('change', function () 
 
 async function PlaceAutoBid(){
     const maxBidLimit = document.getElementById('maxBid').value;
-
-
+    const currentBid = document.getElementById("current-bid").innerText;
+    const myArray = currentBid.split(". ");
         console.log(maxBidLimit);
         // console.log(PId);
 
         const formData = new URLSearchParams();
         formData.append("bid", maxBidLimit);
-        formData.append("PId", PId);
+    formData.append("PId", PId);
+    formData.append("currentBid", myArray[1]);
 
         try {
             const response = await fetch("/ee-app/placeautobid", {

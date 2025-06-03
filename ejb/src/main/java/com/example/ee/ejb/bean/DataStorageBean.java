@@ -33,7 +33,7 @@ public class DataStorageBean implements RemoteDataStorage {
         userList.add(new User(3,"sumal","789"));
 
         Calendar calendar = Calendar.getInstance();
-        calendar.add(Calendar.DATE, 1);
+        calendar.add(Calendar.MINUTE, 1);
         Date tomorrow = calendar.getTime();
 
 // Format the date to a standard ISO-like format

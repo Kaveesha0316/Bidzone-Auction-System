@@ -75,7 +75,7 @@
                         HttpSession sessions2 = request.getSession(false);
                         if (sessions2 == null || sessions2.getAttribute("user") != null) {
                             %>
-                    <label class="switch">
+                    <label  class="switch">
                         <input type="checkbox" id="autoBidSwitch">
                         <span class="slider round"></span>
                     </label>
