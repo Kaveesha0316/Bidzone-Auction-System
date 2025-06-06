@@ -18,7 +18,6 @@ public class LoginSessionBean implements RemoteLogin {
     @Override
     public boolean validate(String username, String password) {
         List<User> UserList = dataStorageBean.getUsers();
-
         return UserList.stream()
                 .anyMatch(u -> u.getUsername().equals(username) && u.getPassword().equals(password));
     }
@@ -26,7 +25,6 @@ public class LoginSessionBean implements RemoteLogin {
     @Override
     public User findUser(String username) {
         List<User> UserList = dataStorageBean.getUsers();
-
         return UserList.stream()
                 .filter(u -> u.getUsername().equals(username))
                 .findFirst()

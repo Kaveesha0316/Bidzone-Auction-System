@@ -245,20 +245,6 @@ function LoadSingleProduct(){
         console.log("Connected to WebSocket");
     };
 
-    // socket.onmessage = (event) => {
-    //     console.log("Received message:", event.data);
-    //     const data = JSON.parse(event.data);
-    //
-    //     const itemId = data.itemId;
-    //     const bidder = data.bidder;
-    //     const amount = data.amount;
-    //
-    //     if (PId == itemId){
-    //         console.log("badu hri")
-    //         document.getElementById("current-bid").innerText = "Rs. " + amount;
-    //     }
-    //
-    // };
 
     socket.onmessage = (event) => {
         console.log("Received message:", event.data);
@@ -361,6 +347,7 @@ function startCountdown(endTime) {
         if (diff <= 0) {
             clearInterval(countdownInterval);
             timeLeftElem.innerText = "Auction ended";
+            alert("Auction ended")
             if (button) button.disabled = true;
             if (button2) button2.disabled = true;
             return;
@@ -513,7 +500,6 @@ async function PlaceAutoBid(){
             console.error("Fetch error:", error);
             alert("Something went wrong. Try again.");
         }
-
 
 }
 

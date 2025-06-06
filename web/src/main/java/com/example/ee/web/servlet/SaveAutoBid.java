@@ -38,7 +38,7 @@ public class SaveAutoBid extends HttpServlet {
         int a = Integer.parseInt(currentBid);
         String c = String.valueOf(a+20);
 
-        remoteBidService.placeBid(Integer.parseInt(productId),user.getId(),Double.parseDouble(c));
+//        remoteBidService.placeBid(Integer.parseInt(productId),user.getId(),Double.parseDouble(c));
 
         remoteDataStorage.registerAutoBidConfiger(autoBidConfiger);
         resp.getWriter().write("success");

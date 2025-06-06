@@ -10,6 +10,7 @@ import com.example.ee.core.websocket.BidBroadcaster;
 import jakarta.ejb.ActivationConfigProperty;
 import jakarta.ejb.EJB;
 import jakarta.ejb.MessageDriven;
+import jakarta.ejb.Stateless;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 import jakarta.jms.MessageListener;
@@ -22,6 +23,7 @@ import java.util.stream.Collectors;
         @ActivationConfigProperty(propertyName = "destinationLookup", propertyValue = "jms/MyTopic"),
         @ActivationConfigProperty(propertyName = "destinationType", propertyValue = "jakarta.jms.Topic")
 })
+@Stateless
 public class BidNotificationBean implements MessageListener {
     @EJB
     RemoteDataStorage remoteDataStorage;
@@ -50,8 +52,7 @@ public class BidNotificationBean implements MessageListener {
                 List<AutoBidConfiger> autoBidders = remoteDataStorage.getAutoBiddersConfigerForProduct(event.getItemId());
 
                 for (AutoBidConfiger config : Validate.sortBidConfigs(autoBidders)) {
-                    if (userId == config.getUserId()) continue; 
-                    System.out.println("bidder "+event.getBidder()+ " user "+config.getUserId());
+                    if (userId == config.getUserId()) continue;
                     double nextBid = event.getAmount() + 20;
 
                     if (nextBid <= config.getMaxBid()) {

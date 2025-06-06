@@ -28,22 +28,20 @@ public class DataStorageBean implements RemoteDataStorage {
         userList = new ArrayList<User>();
         autoBidConfigerMap = new ConcurrentHashMap<>();
 
-        userList.add(new User(1,"kamal","123"));
-        userList.add(new User(2,"nimal","456"));
-        userList.add(new User(3,"sumal","789"));
+        userList.add(new User(1,"kamal","Ka123##"));
+        userList.add(new User(2,"nimal","4FF56$7"));
+        userList.add(new User(3,"sumal","7$$89Ws"));
 
         Calendar calendar = Calendar.getInstance();
-        calendar.add(Calendar.MINUTE, 1);
+        calendar.add(Calendar.MINUTE, 30);
         Date tomorrow = calendar.getTime();
 
 // Format the date to a standard ISO-like format
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         String formattedDate = sdf.format(tomorrow);
 
-        productMap.put(1,new Product(1, "apll", "https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-silver-front.jpg","tttttttttttt t t ttt t ttttttttd sdfgfdgfgdg  df  d", 400, formattedDate, new ArrayList<BidPlacedEvent>()));
-        productMap.put(2,new Product(2, "apaasdsdll", "https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-deep-purple.jpg", "dfgfdgg t t tttdfgg t fgdg sdfgfdgfgdg  df  d", 4800, formattedDate, new ArrayList<BidPlacedEvent>()));
-
-
+        productMap.put(1,new Product(1, "Apple I Phone 13 Pro Max", "https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-silver-front.jpg","Brand new condition t t ttt t ttttttttd sdfgfdgfgdg  df  d", 400, formattedDate, new ArrayList<BidPlacedEvent>()));
+        productMap.put(2,new Product(2, "Apple I Phone 14 Pro Max", "https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-deep-purple.jpg", "Brand new condition . Imported   gfdgfgdg  df  d", 4800, formattedDate, new ArrayList<BidPlacedEvent>()));
     }
 
     @Override

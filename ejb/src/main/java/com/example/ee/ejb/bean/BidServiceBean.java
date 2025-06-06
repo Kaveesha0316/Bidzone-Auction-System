@@ -33,7 +33,6 @@ public class BidServiceBean implements RemoteBidService {
     @Override
     public void placeBid(Integer itemId, Integer bidder, Double amount) {
         Product product = remoteDataStorage.getProductById(itemId);
-        User user = remoteDataStorage.getUserById(bidder);
         ArrayList<BidPlacedEvent> bidPlacedEventArrayList = (ArrayList<BidPlacedEvent>) product.getBidPlacedEvents();
 
         synchronized (product) {
@@ -49,10 +48,8 @@ public class BidServiceBean implements RemoteBidService {
                 for (BidPlacedEvent bid : bidPlacedEventArrayList) {
                     if (bid.getAmount() > highest) {
                         highest = bid.getAmount();
-
                     }
                 }
-
                 if (amount > highest) {
                     product.setMaxBid(amount);
                     System.out.println("high amount " + amount);
@@ -66,19 +63,13 @@ public class BidServiceBean implements RemoteBidService {
                     isequal = true;
                 }
             }
-
             if (isequal) {
-
-
                 if (product.getMaxBid() == amount) {
                     SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss yyyy-MM-dd");
                     String formattedDate = sdf.format(new Date());
                     BidPlacedEvent event = new BidPlacedEvent(itemId, bidder, amount, formattedDate);
                     bidPlacedEventArrayList.add(event);
-
                     remoteDataStorage.replaceProducts(product);
-
-                    System.out.println("📈 Total bids now: " + product.getBidPlacedEvents().size());
 
                     try (JMSContext context = connectionFactory.createContext()) {
                         context.createProducer().send(bidTopic, event);
@@ -86,16 +77,8 @@ public class BidServiceBean implements RemoteBidService {
                         e.printStackTrace();
                     }
 
-                    System.out.println("✅ Bid accepted: " + amount + " by " + bidder);
                 }
             }
         }
-
-
-
-
     }
-
-
-
 }
