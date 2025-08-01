@@ -32,16 +32,39 @@ public class DataStorageBean implements RemoteDataStorage {
         userList.add(new User(2,"nimal","4FF56$7"));
         userList.add(new User(3,"sumal","7$$89Ws"));
 
-        Calendar calendar = Calendar.getInstance();
-        calendar.add(Calendar.MINUTE, 30);
-        Date tomorrow = calendar.getTime();
-
-// Format the date to a standard ISO-like format
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        String formattedDate = sdf.format(tomorrow);
 
-        productMap.put(1,new Product(1, "Apple I Phone 13 Pro Max", "https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-silver-front.jpg","Brand new condition t t ttt t ttttttttd sdfgfdgfgdg  df  d", 400, formattedDate, new ArrayList<BidPlacedEvent>()));
-        productMap.put(2,new Product(2, "Apple I Phone 14 Pro Max", "https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-deep-purple.jpg", "Brand new condition . Imported   gfdgfgdg  df  d", 4800, formattedDate, new ArrayList<BidPlacedEvent>()));
+// Product 1 – 30 minutes from now
+        Calendar cal1 = Calendar.getInstance();
+        cal1.add(Calendar.MINUTE, 30);
+        String date1 = sdf.format(cal1.getTime());
+
+// Product 2 – 35 minutes from now
+        Calendar cal2 = Calendar.getInstance();
+        cal2.add(Calendar.MINUTE, 35);
+        String date2 = sdf.format(cal2.getTime());
+
+// Product 3 – 40 minutes from now
+        Calendar cal3 = Calendar.getInstance();
+        cal3.add(Calendar.MINUTE, 40);
+        String date3 = sdf.format(cal3.getTime());
+
+// Product 4 – 45 minutes from now
+        Calendar cal4 = Calendar.getInstance();
+        cal4.add(Calendar.MINUTE, 45);
+        String date4 = sdf.format(cal4.getTime());
+
+// Product 5 – 50 minutes from now
+        Calendar cal5 = Calendar.getInstance();
+        cal5.add(Calendar.MINUTE, 50);
+        String date5 = sdf.format(cal5.getTime());
+
+// Add products with individual end times
+        productMap.put(1, new Product(1, "Apple I Phone 13 Pro Max", "https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-silver-front.jpg", "Keep all your selections by saving this device...", 150000, date1, new ArrayList<>()));
+        productMap.put(2, new Product(2, "Apple I Phone 14 Pro Max", "https://cdn.alloallo.media/catalog/product/apple/iphone/iphone-14-pro-max/iphone-14-pro-max-deep-purple.jpg", "We encourage you to use any compatible USB‑C...", 260000, date2, new ArrayList<>()));
+        productMap.put(3, new Product(3, "Apple I Phone 15 Pro Max", "https://tv-it.com/storage/manar-gamal/1-12-2023/iphone14-pro-max/iphone14-pro-max-14.webp", "As part of our efforts to reach carbon neutrality...", 270000, date3, new ArrayList<>()));
+        productMap.put(4, new Product(4, "Apple I Phone 16 Pro Max", "https://www.mistermobile.com.sg/wp-content/uploads/2024/09/Apple-iPhone-16-Pro-Desert-Titanium-1.png", "Apple TV+ offer available to new and qualified...", 280000, date4, new ArrayList<>()));
+        productMap.put(5, new Product(5, "Apple I Phone 12 Pro Max", "https://cdn.cdon.com/media-dynamic/images/product/cloud/store/CellPhones/000/132/186/182/132186182-275587693-11453-org.jpg", "This offer is not available if you or your Family...", 290000, date5, new ArrayList<>()));
     }
 
     @Override
